@@ -1,51 +1,92 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Live market load</title>
+<title>Pedri Live | Live odds tracking</title>
 <style>
-:root{--bg:#fff;--fg:#0f172a;--mut:#475569;--line:#e2e8f0;--hot:#fef3c7;--up:#16a34a;--dn:#dc2626;--pill:#eef2f7;--pillfg:#475569;--hi:#dcfce7;--hifg:#166534;--mid:#fef3c7;--midfg:#92400e;--acc:#2563eb}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--fg:#e5e7eb;--mut:#94a3b8;--line:#243044;--hot:#3a2f0b;--pill:#1e293b;--pillfg:#cbd5e1;--hi:#14532d;--hifg:#bbf7d0;--mid:#422006;--midfg:#fde68a;--acc:#60a5fa}}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1{font-size:22px;margin:0;padding:16px 20px 10px}
-.tabs{display:flex;gap:6px;padding:0 20px 12px;border-bottom:2px solid var(--line)}
-.tabs button{border:1px solid var(--line);background:var(--pill);color:var(--pillfg);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}
-.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.wrap{max-width:960px;margin:0 auto;overflow-x:auto}
-.row{display:flex;align-items:center;border-bottom:1px solid var(--line);padding:8px 12px;min-width:640px}
-.row.hot{background:var(--hot)}
-.st{width:104px;flex:none;font-weight:700;font-size:14px;color:var(--mut)}
-.row.hot .st{color:var(--dn)}
-.mi{flex:1;min-width:0}.lg{font-size:12px;color:var(--mut)}.mt{font-size:16px;font-weight:600;margin-top:4px}
-.c{width:130px;flex:none;text-align:center;font-size:13px}.c b{display:block;font-size:14px}
-.pill{display:inline-block;min-width:44px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--pill);color:var(--pillfg);margin:4px 0}
+:root{--bg:#0a1020;--bg2:#101a33;--card:#131f3b;--fg:#eef2ff;--mut:#8b9ac0;--line:#22305a;--acc:#22c55e;--gold:#fbbf24;--up:#22c55e;--dn:#f87171;--pill:#1b2a50;--live:#ef4444;--hi:#14532d;--hifg:#bbf7d0;--mid:#4a3410;--midfg:#fde68a}
+@media (prefers-color-scheme:light){:root{--bg:#f3f6fc;--bg2:#e7edf9;--card:#fff;--fg:#0f172a;--mut:#5b6b8c;--line:#d8e0f0;--up:#15803d;--dn:#dc2626;--pill:#eaf0fb;--hi:#dcfce7;--hifg:#166534;--mid:#fef3c7;--midfg:#92400e}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,var(--bg2),var(--bg));color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.wm{position:fixed;right:-60px;bottom:-40px;width:min(70vw,560px);height:min(70vw,560px);opacity:.07;pointer-events:none;z-index:0}
+header{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:22px 20px 8px;display:flex;align-items:center;gap:14px}
+header svg{width:58px;height:58px;flex:none}
+.brand{font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.brand span{color:var(--acc)}
+.tag{font-size:13px;color:var(--mut);margin-top:5px}
+.livebadge{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--live);border:1px solid var(--line);padding:6px 12px;border-radius:999px;background:var(--card)}
+.livebadge i{width:8px;height:8px;border-radius:50%;background:var(--live);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 14px 30px}
+.tabs,.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 6px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 20px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--acc),#16a34a);border-color:transparent;color:#fff}
+.chips button{border:1px solid var(--line);background:transparent;color:var(--mut);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
+.chips button.on{background:var(--pill);color:var(--fg);border-color:var(--gold)}
+.row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.row.hot{border-left:4px solid var(--live)}
+.st{width:92px;flex:none;font-size:13px;font-weight:800;color:var(--mut)}
+.row.hot .st{color:var(--live)}
+.mi{flex:1;min-width:0}
+.lg{font-size:12px;color:var(--mut)}
+.mt{font-size:17px;font-weight:700;margin-top:3px}
+.outs{display:flex;gap:6px;flex:none}
+.c{width:118px;text-align:center}
+.c b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;min-width:46px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:800;background:var(--pill);color:var(--mut);margin:6px 0 4px}
 .pill.hi{background:var(--hi);color:var(--hifg)}.pill.mid{background:var(--mid);color:var(--midfg)}
-.od{font-weight:700;font-size:15px}.up{color:var(--up)}.dn{color:var(--dn)}
-.note{font-size:12px;color:var(--mut);padding:10px 20px}
+.od{font-size:16px;font-weight:800}.up{color:var(--up)}.dn{color:var(--dn)}
+.empty,.note{color:var(--mut);font-size:13px;padding:14px 8px;text-align:center}
+.sk{height:76px;border-radius:14px;margin:10px 0;background:linear-gradient(90deg,var(--card),var(--pill),var(--card));background-size:200% 100%;animation:s 1.3s infinite}
+@keyframes s{to{background-position:-200% 0}}
+@media(max-width:720px){
+ .row{flex-wrap:wrap}.st{width:auto}.mi{flex:1 1 60%}.outs{width:100%}.c{flex:1;width:auto}
+ .livebadge{display:none}.brand{font-size:24px}
+}
 </style></head><body>
-<h1>Live market load</h1><div class="tabs" id="tabs"></div>
-<div class="wrap" id="rows"></div><div class="note" id="note">Loading...</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs>
+<symbol id="logo" viewBox="0 0 120 120"><ellipse cx="60" cy="86" rx="46" ry="11" fill="url(#lg)"/><path d="M32 84 L36 34 Q60 24 84 34 L88 84 Q60 94 32 84Z" fill="url(#lg)"/><path d="M34 66 Q60 74 86 66 L87 76 Q60 84 33 76Z" fill="#0a1020" opacity=".5"/><polyline points="38,52 50,52 56,40 63,62 69,48 74,52 82,52" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fbbf24"/></symbol></defs></svg>
+<svg class="wm" aria-hidden="true"><use href="#logo"/></svg>
+<header><svg aria-label="Pedri Live logo"><use href="#logo"/></svg>
+<div><div class="brand">Pedri <span>Live</span></div><div class="tag">Live odds tracking</div></div>
+<div class="livebadge"><i></i>LIVE</div></header>
+<main>
+<div class="tabs" id="tabs"></div><div class="chips" id="chips"></div>
+<div id="rows"></div><div class="note" id="note"></div>
+</main>
 <script>
-var tab="Soccer",names={Soccer:"Football",Cricket:"Cricket",Tennis:"Tennis"},prev={};
+var tab="Soccer",league="All",prev={},data=null,names={Soccer:"Football",Cricket:"Cricket",Tennis:"Tennis"};
 function cls(p){return p>=70?"hi":p>=40?"mid":""}
-function tabs(){document.getElementById("tabs").innerHTML=Object.keys(names).map(function(k){return '<button class="'+(k===tab?"on":"")+'" data-k="'+k+'">'+names[k]+'</button>'}).join("");
- [].forEach.call(document.querySelectorAll("#tabs button"),function(b){b.onclick=function(){tab=b.dataset.k;prev={};tabs();load()}})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tabs(){var h="";Object.keys(names).forEach(function(k){h+='<button class="'+(k===tab?"on":"")+'" data-k="'+k+'">'+names[k]+'</button>'});
+ var t=document.getElementById("tabs");t.innerHTML=h;
+ [].forEach.call(t.querySelectorAll("button"),function(b){b.onclick=function(){tab=b.dataset.k;league="All";prev={};data=null;tabs();chips();skeleton();load()}})}
+function chips(){var el=document.getElementById("chips");
+ if(!data||tab==="Tennis"){el.innerHTML="";return}
+ var ls=["All"];data.events.forEach(function(e){if(ls.indexOf(e.league)<0)ls.push(e.league)});
+ el.innerHTML=ls.length>2?ls.map(function(l){return '<button class="'+(l===league?"on":"")+'" data-l="'+esc(l)+'">'+esc(l)+'</button>'}).join(""):"";
+ [].forEach.call(el.querySelectorAll("button"),function(b){b.onclick=function(){league=b.dataset.l;chips();draw()}})}
+function skeleton(){document.getElementById("rows").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>'}
+function draw(){
+ var h="",n=0;
+ data.events.forEach(function(e){
+  if(league!=="All"&&e.league!==league)return;n++;
+  h+='<div class="row'+(e.live?" hot":"")+'"><div class="st">'+(e.live?"LIVE":new Date(e.start).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+'</div><div class="mi"><div class="lg">'+esc(e.league)+'</div><div class="mt">'+esc(e.title)+'</div></div><div class="outs">';
+  e.outcomes.forEach(function(o){
+   var id=e.id+o.name,po=prev[id],ar="";
+   if(po!=null&&o.odds!==po)ar=o.odds>po?'<span class="up">^ '+o.odds+'</span>':'<span class="dn">v '+o.odds+'</span>';
+   prev[id]=o.odds;
+   h+='<div class="c"><b>'+esc(o.name)+'</b><span class="pill '+cls(o.pct)+'">'+o.pct+'%</span><div class="od">'+(ar||o.odds)+'</div></div>';
+  });
+  h+='</div></div>';
+ });
+ document.getElementById("rows").innerHTML=n?h:'<div class="empty">No matches right now for this selection.</div>';
+ document.getElementById("note").textContent="Average bookmaker odds · updated "+new Date(data.updated*1000).toLocaleTimeString()+(data.remaining?" · API requests left this month: "+data.remaining:"");
+}
 function load(){
  fetch("/api/odds?group="+tab).then(function(r){return r.json()}).then(function(d){
-  if(d.error){document.getElementById("note").textContent=d.error;return}
-  var h="";
-  d.events.forEach(function(e){
-   h+='<div class="row'+(e.live?" hot":"")+'"><div class="st">'+(e.live?"IN-PLAY":new Date(e.start).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+'</div><div class="mi"><div class="lg">'+e.league+'</div><div class="mt">'+e.title+'</div></div>';
-   e.outcomes.forEach(function(o){
-    var id=e.id+o.name,po=prev[id],ar="";
-    if(po!=null&&o.odds!==po)ar=o.odds>po?'<span class="up">^ '+o.odds+'</span>':'<span class="dn">v '+o.odds+'</span>';
-    prev[id]=o.odds;
-    h+='<div class="c"><b>'+o.name+'</b><span class="pill '+cls(o.pct)+'">'+o.pct+'%</span><div class="od">'+(ar||o.odds)+'</div></div>';
-   });
-   h+='</div>';
-  });
-  document.getElementById("rows").innerHTML=h||'<div class="note">No matches right now for this sport.</div>';
-  document.getElementById("note").textContent="Average bookmaker odds, updated "+new Date(d.updated*1000).toLocaleTimeString()+(d.remaining?" · API requests left this month: "+d.remaining:"");
- }).catch(function(){document.getElementById("note").textContent="Could not reach the server."});
+  if(d.error){document.getElementById("rows").innerHTML="";document.getElementById("note").textContent=d.error;return}
+  var first=!data;data=d;if(first)chips();draw();
+ }).catch(function(){document.getElementById("note").textContent="Could not reach the server. Retrying..."});
 }
-tabs();load();setInterval(load,30000);
+tabs();skeleton();load();setInterval(load,60000);
 </script></body></html>
