@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live market load</title>
+<style>
+:root{--bg:#fff;--fg:#0f172a;--mut:#475569;--line:#e2e8f0;--hot:#fef3c7;--up:#16a34a;--dn:#dc2626;--pill:#eef2f7;--pillfg:#475569;--hi:#dcfce7;--hifg:#166534;--mid:#fef3c7;--midfg:#92400e;--acc:#2563eb}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--fg:#e5e7eb;--mut:#94a3b8;--line:#243044;--hot:#3a2f0b;--pill:#1e293b;--pillfg:#cbd5e1;--hi:#14532d;--hifg:#bbf7d0;--mid:#422006;--midfg:#fde68a;--acc:#60a5fa}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:22px;margin:0;padding:16px 20px 10px}
+.tabs{display:flex;gap:6px;padding:0 20px 12px;border-bottom:2px solid var(--line)}
+.tabs button{border:1px solid var(--line);background:var(--pill);color:var(--pillfg);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.wrap{max-width:960px;margin:0 auto;overflow-x:auto}
+.row{display:flex;align-items:center;border-bottom:1px solid var(--line);padding:8px 12px;min-width:640px}
+.row.hot{background:var(--hot)}
+.st{width:104px;flex:none;font-weight:700;font-size:14px;color:var(--mut)}
+.row.hot .st{color:var(--dn)}
+.mi{flex:1;min-width:0}.lg{font-size:12px;color:var(--mut)}.mt{font-size:16px;font-weight:600;margin-top:4px}
+.c{width:130px;flex:none;text-align:center;font-size:13px}.c b{display:block;font-size:14px}
+.pill{display:inline-block;min-width:44px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--pill);color:var(--pillfg);margin:4px 0}
+.pill.hi{background:var(--hi);color:var(--hifg)}.pill.mid{background:var(--mid);color:var(--midfg)}
+.od{font-weight:700;font-size:15px}.up{color:var(--up)}.dn{color:var(--dn)}
+.note{font-size:12px;color:var(--mut);padding:10px 20px}
+</style></head><body>
+<h1>Live market load</h1><div class="tabs" id="tabs"></div>
+<div class="wrap" id="rows"></div><div class="note" id="note">Loading...</div>
+<script>
+var tab="Soccer",names={Soccer:"Football",Cricket:"Cricket",Tennis:"Tennis"},prev={};
+function cls(p){return p>=70?"hi":p>=40?"mid":""}
+function tabs(){document.getElementById("tabs").innerHTML=Object.keys(names).map(function(k){return '<button class="'+(k===tab?"on":"")+'" data-k="'+k+'">'+names[k]+'</button>'}).join("");
+ [].forEach.call(document.querySelectorAll("#tabs button"),function(b){b.onclick=function(){tab=b.dataset.k;prev={};tabs();load()}})}
+function load(){
+ fetch("/api/odds?group="+tab).then(function(r){return r.json()}).then(function(d){
+  if(d.error){document.getElementById("note").textContent=d.error;return}
+  var h="";
+  d.events.forEach(function(e){
+   h+='<div class="row'+(e.live?" hot":"")+'"><div class="st">'+(e.live?"IN-PLAY":new Date(e.start).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+'</div><div class="mi"><div class="lg">'+e.league+'</div><div class="mt">'+e.title+'</div></div>';
+   e.outcomes.forEach(function(o){
+    var id=e.id+o.name,po=prev[id],ar="";
+    if(po!=null&&o.odds!==po)ar=o.odds>po?'<span class="up">^ '+o.odds+'</span>':'<span class="dn">v '+o.odds+'</span>';
+    prev[id]=o.odds;
+    h+='<div class="c"><b>'+o.name+'</b><span class="pill '+cls(o.pct)+'">'+o.pct+'%</span><div class="od">'+(ar||o.odds)+'</div></div>';
+   });
+   h+='</div>';
+  });
+  document.getElementById("rows").innerHTML=h||'<div class="note">No matches right now for this sport.</div>';
+  document.getElementById("note").textContent="Average bookmaker odds, updated "+new Date(d.updated*1000).toLocaleTimeString()+(d.remaining?" · API requests left this month: "+d.remaining:"");
+ }).catch(function(){document.getElementById("note").textContent="Could not reach the server."});
+}
+tabs();load();setInterval(load,30000);
+</script></body></html>
